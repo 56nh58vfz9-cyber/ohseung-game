@@ -388,10 +388,15 @@
     }
   }
 
+  // iOS 는 통화/화면잠금 뒤 컨텍스트가 "interrupted" 가 되기도 한다
+  function ctxPaused(c) {
+    return !!c && (c.state === "suspended" || c.state === "interrupted");
+  }
+
   function resumeCtx(after) {
     var c = ctx || ensureCtx();
     if (!c) return;
-    if (c.state === "suspended" && c.resume) {
+    if (ctxPaused(c) && c.resume) {
       try {
         var r = c.resume();
         if (r && r.then) {
@@ -468,7 +473,7 @@
       }, 25);
     };
 
-    if (c.state === "suspended" && c.resume) {
+    if (ctxPaused(c) && c.resume) {
       try {
         var r = c.resume();
         if (r && r.then) r.then(go, go);
